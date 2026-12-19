@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { sb, egp } from '@/lib/server'
 import Pager from '@/components/Pager'
+import CreatorStrip from '@/components/CreatorStrip'
 import { Cover, reward } from '@/components/Campaign'
 export const dynamic = 'force-dynamic'
 export default async function P({ searchParams }: any) {
@@ -12,7 +13,7 @@ export default async function P({ searchParams }: any) {
   const { data: cs, count } = await q.range((page - 1) * PS, page * PS - 1)
   const { data: mine } = await s.from('campaign_applications').select('campaign_id,status')
   const st: any = Object.fromEntries((mine || []).map((a: any) => [a.campaign_id, a.status]))
-  return <><h2>الحملات المتاحة</h2>
+  return <><CreatorStrip /><h2>الحملات المتاحة</h2>
     <form className="card"><input name="q" defaultValue={sp.q} placeholder="ابحث عن حملة..." />
       <div className="grid"><select name="type" defaultValue={sp.type || ''}><option value="">كل الأنواع</option>{['clipping', 'ugc', 'influencer', 'posting'].map(x => <option key={x}>{x}</option>)}</select>
         <select name="comp" defaultValue={sp.comp || ''}><option value="">كل المكافآت</option>{['fixed', 'cpm', 'hybrid'].map(x => <option key={x}>{x}</option>)}</select>
