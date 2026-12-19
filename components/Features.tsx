@@ -8,11 +8,13 @@ export async function Kit({ id }: any) {
   const s = await sb(); const { data: k } = await s.rpc('get_creator_kit', { p_id: id })
   if (!k) return <div className="card mu">الملف غير متاح. قد يلزمك تسجيل الدخول، أو أن المبدع غير موجود.</div>
   const { data: vs } = await s.rpc('creator_verified_socials', { p_creator: id }); const okset = new Set((vs || []).map((x: any) => x.platform + x.username))
+  const { data: bd } = await s.rpc('creator_badges', { p_id: id })
   const { l, n } = levelOf(Number(k.views)); const star = k.rating?.n > 0
   return <><div className="card" style={{ textAlign: 'center' }}><div style={{ display: 'flex', justifyContent: 'center' }}><AvatarImg src={k.avatar} size={96} emoji="🎬" /></div>
     <h2 style={{ marginBottom: 0 }}>{k.name}{k.verified ? ' ✓' : ''}</h2><p className="mu">{l.i} مستوى {l.ar}{star ? ` · ⭐ ${k.rating.avg} (${k.rating.n})` : ''}</p>
     <p>{(k.niches || []).map((x: string) => <span className="pill" key={x}>{x}</span>)}</p>{k.bio && <p>{k.bio}</p>}</div>
     <div className="grid"><div className="card"><div className="kpi g">{Number(k.views).toLocaleString('ar-EG')}</div><div className="mu">مشاهدات موثّقة</div></div><div className="card"><div className="kpi">{k.videos}</div><div className="mu">فيديو مقبول</div></div><div className="card"><div className="kpi">{k.campaigns}</div><div className="mu">حملة</div></div></div>
+    {Array.isArray(bd) && bd.some((x: any) => x.got) && <div className="card"><b>الشارات</b><p>{bd.filter((x: any) => x.got).map((x: any) => <span className="pill" key={x.key}>{x.icon} {x.title}</span>)}</p></div>}
     {k.experience && <div className="card"><b>الخبرة</b><p>{k.experience}</p></div>}
     {!!k.socials?.length && <div className="card"><b>الحسابات</b><div className="row" style={{ justifyContent: 'flex-start', marginTop: 8 }}>{k.socials.map((a: any, i: number) => a.url ? <a key={i} className="btn o" href={a.url} target="_blank" rel="noopener noreferrer">{a.platform} · {a.username}{okset.has(a.platform + a.username) ? ' ✓' : ''}</a> : <span key={i} className="badge">{a.platform} · {a.username}{okset.has(a.platform + a.username) ? ' ✓' : ''}</span>)}</div></div>}
     {!!k.recent?.length && <div className="card"><b>آخر الحملات</b>{k.recent.map((r: any, i: number) => <p key={i} className="mu">{r.brand} — {r.title}</p>)}</div>}
