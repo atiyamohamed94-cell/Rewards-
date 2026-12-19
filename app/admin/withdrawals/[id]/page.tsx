@@ -15,7 +15,7 @@ export default async function P({ params }: any) {
   const red = r.flags.some((f: any) => f.level === 'red')
   const paths = new Set<string>(); const signed: any = {}
   ;(r.earnings || []).forEach((x: any) => { (x.claims || []).forEach((c: any) => c.proof && paths.add(c.proof)); (x.snaps || []).forEach((c: any) => c.evidence && paths.add(c.evidence)) })
-  for (const pth of paths) { if (/^https?:/.test(pth)) signed[pth] = pth; else { const { data } = await s.storage.from('view-proofs').createSignedUrl(pth, 600); if (data?.signedUrl) signed[pth] = data.signedUrl } }
+  for (const pth of paths) { if (/^https?:/.test(pth)) signed[pth] = pth; else { const { data } = await s.storage.from('view-proofs').createSignedUrl(pth, 1800); if (data?.signedUrl) signed[pth] = data.signedUrl } }
   return <><Link href="/admin/finance" className="mu">→ رجوع للمالية</Link>
     <h2>مراجعة طلب سحب</h2>
     <div className="card"><div className="row"><b>{egp(q.amount)} (الصافي للتحويل: {egp(q.net)})</b><span className="badge">{ST[q.status] || q.status}</span></div>
@@ -47,7 +47,7 @@ export default async function P({ params }: any) {
         <p className="mu">المعلن: {x.advertiser || '—'} · المشاهدات المدفوعة: {Number(x.views || 0).toLocaleString('ar-EG')} · التوثيق: {SRC[x.verified_by] || x.verified_by || 'غير مسجل'}<br />{d(x.ts)}</p>
         {x.content_url && <p><a className="btn o" href={x.content_url} target="_blank" rel="noopener noreferrer">▶ فتح الفيديو</a> <span className="mu" dir="ltr" style={{ wordBreak: 'break-all' }}>{x.content_url}</span></p>}
         {(x.claims || []).map((c: any, j: number) => <div key={j} className="card"><p className="mu">طلب مشاهدات: {Number(c.views).toLocaleString('ar-EG')} · {ST[c.status] || c.status} · {d(c.ts)}</p>
-          {c.proof && signed[c.proof] ? <a href={signed[c.proof]} target="_blank" rel="noopener noreferrer"><img src={signed[c.proof]} alt="إثبات المشاهدات" style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 8 }} /></a> : <p className="mu">⚠️ لا توجد صورة إثبات.</p>}</div>)}
+          {c.proof && signed[c.proof] ? (/\.(mp4|webm|mov|m4v)$/i.test(c.proof) ? <video src={signed[c.proof]} controls playsInline preload="metadata" style={{ width: '100%', maxHeight: 260, borderRadius: 8 }} /> : <a href={signed[c.proof]} target="_blank" rel="noopener noreferrer"><img src={signed[c.proof]} alt="إثبات المشاهدات" style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 8 }} /></a>) : <p className="mu">⚠️ لا يوجد إثبات.</p>}</div>)}
         {(x.snaps || []).filter((c: any) => c.verified).map((c: any, j: number) => <p key={j} className="mu">✓ مشاهدات موثّقة: {Number(c.views).toLocaleString('ar-EG')} ({SRC[c.source] || c.source}){c.evidence && signed[c.evidence] && !(x.claims || []).some((k: any) => k.proof === c.evidence) && <> · <a href={signed[c.evidence]} target="_blank" rel="noopener noreferrer">الإثبات</a></>}</p>)}
         {!(x.claims || []).length && !(x.snaps || []).length && <p className="mu">⚠️ لا يوجد أي إثبات مشاهدات مسجل لهذا الربح.</p>}
         <p className="mu">للتأكد: افتح الفيديو وقارن اسم الحساب وعدد المشاهدات بالصورة.</p></div>)}
