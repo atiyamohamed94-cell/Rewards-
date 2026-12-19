@@ -81,8 +81,8 @@ export function ClaimForm({ sid, uid }: any) {
   const { busy, msg, run } = useRun(); const [v, setV] = useState(''); const [f, setF] = useState<File | null>(null)
   return <div style={{ borderTop: '1px solid var(--ln)', marginTop: 10, paddingTop: 10 }}><b>طلب توثيق مشاهدات</b>
     <input type="number" placeholder="عدد المشاهدات الحالي" value={v} onChange={e => setV(e.target.value)} />
-    <label>صورة من إحصائيات حسابك (Analytics) تُظهر الرقم واسم حسابك والفيديو</label><input type="file" accept="image/*" onChange={e => setF(e.target.files?.[0] || null)} />
-    <button className="btn" disabled={busy} onClick={() => run(async () => { if (!f || !(+v > 0)) return { error: { message: 'أدخل العدد وأرفق الصورة' } }; if (f.size > 5e6) return { error: { message: 'الصورة أكبر من 5MB' } }
+    <label>فيديو إثبات (تسجيل شاشة حتى 50MB): افتح إحصائيات حسابك (Analytics) وصوّر الشاشة وهي تُظهر اسم حسابك والفيديو والرقم، وانتقل بين الصفحات أثناء التسجيل</label><input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e => setF(e.target.files?.[0] || null)} />
+    <button className="btn" disabled={busy} onClick={() => run(async () => { if (!f || !(+v > 0)) return { error: { message: 'أدخل العدد وأرفق فيديو الإثبات' } }; if (!f.type.startsWith('video/')) return { error: { message: 'الإثبات لازم يكون فيديو (تسجيل شاشة)' } }; if (f.size > 50e6) return { error: { message: 'الفيديو أكبر من 50MB، سجّل مقطعًا أقصر' } }
       const path = `${uid}/${Date.now()}-${f.name.replace(/[^\w.]/g, '_')}`; const up = await sbc.storage.from('view-proofs').upload(path, f); if (up.error) return up
       return sbc.rpc('submit_view_claim', { p_submission: sid, p_views: Math.floor(+v), p_proof: path }) }, 'تم إرسال الطلب للمراجعة')}>إرسال الطلب</button>{msg && <p className="mu" role="status">{msg}</p>}</div>
 }
