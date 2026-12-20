@@ -8,7 +8,7 @@ function useRun() {
   const r = useRouter(); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('')
   const run = async (f: () => PromiseLike<any>, ok = 'تم بنجاح') => {
     setBusy(true); setMsg(''); const { error } = await f(); setBusy(false)
-    if (error) setMsg(error.code === '23505' ? 'تم هذا الإجراء من قبل' : error.message); else { setMsg(ok); r.refresh() } }
+    if (error) setMsg(String(error.message).includes('profiles_phone_unique') ? 'رقم الموبايل ده مستخدم في حساب آخر' : error.code === '23505' ? 'تم هذا الإجراء من قبل' : error.message); else { setMsg(ok); r.refresh() } }
   return { busy, msg, run }
 }
 const Msg = ({ m }: any) => m ? <div className="mu" role="status">{m}</div> : null
