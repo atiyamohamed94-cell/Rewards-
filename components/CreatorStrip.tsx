@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { sb } from '@/lib/server'
 import { levelOf } from '@/lib/levels'
 import { Cover, reward } from '@/components/Campaign'
+import { FLAT } from '@/lib/tips'
 export default async function CreatorStrip() {
   const s = await sb(); const user = (await s.auth.getSession()).data.session?.user
   if (!user) return null
@@ -21,5 +22,6 @@ export default async function CreatorStrip() {
         <p className="mu" style={{ margin: 0 }}>باقي {(n.min - tot).toLocaleString('ar-EG')} مشاهدة للوصول إلى {n.i} {n.ar}</p></> : <p className="mu">وصلت لأعلى مستوى 👑</p>}
       {Array.isArray(badges.data) && <p style={{ marginTop: 10 }}>{badges.data.map((b: any) => <span key={b.key} className="pill" title={b.hint} style={{ opacity: b.got ? 1 : 0.35 }}>{b.icon} {b.title}</span>)}</p>}</div>
     {top && <div className="card row"><span>👑 نجم الأسبوع: <b>{top.display_name}</b></span><span className="mu">{Number(top.total_views).toLocaleString('ar-EG')} مشاهدة</span></div>}
+    {(() => { const tp = FLAT[Math.floor(Date.now() / 86400000) % FLAT.length]; return <Link href="/creator/tips" className="card" style={{ display: 'block' }}><div className="mu">💡 نصيحة اليوم</div><b>{tp.icon} {tp.t}</b><p className="mu" style={{ margin: '2px 0 0' }}>{tp.b}</p></Link> })()}
   </>
 }
