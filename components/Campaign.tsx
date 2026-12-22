@@ -39,6 +39,7 @@ export async function CampaignDetails({ id, role }: any) {
       <Row t="طريقة القبول" v={r.approval === 'manual' ? 'بموافقة المعلن' : 'انضمام فوري'} /></div>
     {r.guidelines && <div className="card"><b>✅ إرشادات المحتوى</b><p style={{ whiteSpace: 'pre-wrap' }}>{r.guidelines}</p></div>}
     {r.dont && <div className="card"><b>🚫 ممنوعات</b><p style={{ whiteSpace: 'pre-wrap' }}>{r.dont}</p></div>}
+    {r.hooks && <div className="card"><b>🎣 أفكار لبداية الفيديو</b>{String(r.hooks).split('\n').filter(Boolean).map((h: string, i: number) => <p key={i} className="mu" style={{ margin: '4px 0' }}>• {h}</p>)}</div>}
     <List t="📁 الخامات" a={r.materials} /><List t="🎬 أمثلة مرجعية" a={r.examples} />
     {r.socials && Object.keys(r.socials).length > 0 && <div className="card"><b>صفحات البراند</b><div className="row" style={{ justifyContent: 'flex-start', marginTop: 8 }}>{Object.entries(r.socials).map(([k, u]: any) => <a key={k} className="btn o" href={u} target="_blank" rel="noopener noreferrer">{k}</a>)}</div></div>}
     {c.link && <p><a className="btn o" href={c.link} target="_blank" rel="noopener noreferrer">رابط إضافي</a></p>}
