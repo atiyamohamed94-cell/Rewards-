@@ -42,6 +42,7 @@ export function NewCampaign({ uid }: any) {
     {L('إرشادات المحتوى (افعل)')}<textarea rows={2} onChange={set('guidelines')} />{L('ممنوعات (لا تفعل)')}<textarea rows={2} onChange={set('dont')} />
     <div className="grid"><div>{L('مدة الفيديو')}<input placeholder="مثال: 15-45 ثانية" onChange={set('video_length')} /></div><div>{L('اللغة / اللهجة')}<input placeholder="مصرية" onChange={set('language')} /></div></div>
     {L('الهاشتاجات والإشارات المطلوبة')}<input placeholder="#اسم_البراند @حسابك" onChange={set('hashtags')} />
+    {L('أفكار لبداية الفيديو (Hooks): فكرة في كل سطر')}<textarea rows={3} placeholder={'مثال: لو بتدور على كذا، اوعى تشتري قبل ما تشوف ده...'} onChange={set('hooks')} />
     {L('روابط الخامات (فيديوهات/ملفات، رابط في كل سطر)')}<textarea rows={3} dir="ltr" placeholder="https://drive.google.com/..." onChange={set('materials')} />
     {L('أمثلة مرجعية على المحتوى المطلوب (رابط في كل سطر)')}<textarea rows={2} dir="ltr" onChange={set('examples')} />
     {L('صفحات البراند على السوشيال ميديا')}<div className="grid">{['instagram', 'tiktok', 'youtube', 'facebook', 'website'].map(k => <input key={k} dir="ltr" placeholder={k + ' URL'} onChange={set('s_' + k)} />)}</div>
@@ -64,6 +65,6 @@ export function NewCampaign({ uid }: any) {
       return sbc.from('campaigns').insert({ advertiser_id: uid, status: 'draft', currency: 'EGP', title: d.title, brand_name: d.brand_name, description: d.description, campaign_type: f.campaign_type, compensation_type: comp,
         budget: d.budget, fixed_reward: d.fixed_reward, cpm_rate: d.cpm_rate, creators_needed: d.creators_needed, platforms: pl, target_audience: f.target_audience || null, image_url, link: f.link || null,
         starts_at: f.starts || null, ends_at: f.ends || null,
-        requirements: { approval: f.approval, min_views: d.min_views, guidelines: f.guidelines || '', dont: f.dont || '', video_length: f.video_length || '', language: f.language || '', hashtags: f.hashtags || '', materials: mats, examples: exs, socials } })
+        requirements: { approval: f.approval, min_views: d.min_views, guidelines: f.guidelines || '', dont: f.dont || '', video_length: f.video_length || '', language: f.language || '', hashtags: f.hashtags || '', hooks: f.hooks || '', materials: mats, examples: exs, socials } })
     }, 'تم حفظ المسودة. موّلها ثم أرسلها للاعتماد')}>حفظ كمسودة</button>{msg && <p className="mu" role="status">{msg}</p>}</div>
 }
