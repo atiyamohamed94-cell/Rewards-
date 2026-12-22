@@ -1,6 +1,7 @@
 import { sb } from '@/lib/server'
 import Link from 'next/link'
 import { Rpc } from '@/components/Actions'
+import ReviewSub from '@/components/ReviewSub'
 export default async function P() {
   const s = await sb(); const user = (await s.auth.getSession()).data.session?.user
   const { data: cs } = await s.from('campaigns').select('id,title').eq('advertiser_id', user!.id)
@@ -19,5 +20,5 @@ export default async function P() {
       <b>التسليمات</b>{!subs.length && <p className="mu">لا توجد تسليمات.</p>}
       {subs.map((x: any) => <div className="row" key={x.id} style={{ padding: '8px 0', borderTop: '1px solid var(--ln)' }}>
         <span><a href={x.content_url} target="_blank" rel="noopener noreferrer">{x.content_url}</a> <span className="badge">{x.status}</span></span>
-        {x.status === 'pending' && <span><Rpc fn="review_submission" args={{ p_sub: x.id, p_decision: 'approved', p_note: null }} label="قبول" /> <Rpc fn="review_submission" args={{ p_sub: x.id, p_decision: 'revision_requested', p_note: 'يرجى التعديل' }} label="طلب تعديل" /> <Rpc danger fn="review_submission" args={{ p_sub: x.id, p_decision: 'rejected', p_note: 'لا يطابق المتطلبات' }} label="رفض" ask="رفض هذا المحتوى؟" /></span>}</div>)}</div>)}</>
+        {x.status === 'pending' && <ReviewSub id={x.id} />}</div>)}</div>)}</>
 }
