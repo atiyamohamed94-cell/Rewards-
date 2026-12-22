@@ -24,14 +24,18 @@ export function Apply({ id }: any) {
     <button className="btn" disabled={busy} onClick={() => run(() => sbc.rpc('apply_to_campaign', { p_campaign: id, p_message: m }), 'تم إرسال طلبك')}>قدّم على الحملة</button><Msg m={msg} /></div>
 }
 export function SubmitContent({ apps }: any) {
-  const { busy, msg, run } = useRun(); const [a, setA] = useState(apps[0]?.id || ''); const [u, setU] = useState(''); const [c, setC] = useState('')
+  const { busy, msg, run } = useRun(); const [a, setA] = useState(apps[0]?.id || ''); const [u, setU] = useState(''); const [c, setC] = useState(''); const [ck, setCk] = useState<boolean[]>([false, false, false, false, false])
   const url = z.string().url().regex(/(tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com)/i)
   if (!apps.length) return <p className="mu">لا توجد حملات مقبولة بعد.</p>
+  const cur = apps.find((x: any) => x.id === a); const rq = cur?.campaigns?.requirements || {}
+  const CK = ['الفيديو منشور علنيًا (مش خاص) ورابطه بيفتح', 'الفيديو عمودي وواضح الصوت والصورة', 'التزمت بتعليمات المعلن (الهاشتاج والمنشن والجملة المطلوبة)', 'الفيديو أصلي، مش منسوخ وملوش علامة منصة تانية', 'مشاهداتي حقيقية، وما اشتريت مشاهدات']
   return <div className="card"><h3>تسليم محتوى</h3><label>الحملة</label>
     <select value={a} onChange={e => setA(e.target.value)}>{apps.map((x: any) => <option key={x.id} value={x.id}>{x.campaigns?.title}</option>)}</select>
     <label>رابط الفيديو المنشور</label><input value={u} onChange={e => setU(e.target.value)} placeholder="https://..." />
     <label>ملاحظات</label><textarea value={c} onChange={e => setC(e.target.value)} />
-    <button className="btn" disabled={busy} onClick={() => {
+    {(rq.guidelines || rq.dont || rq.hashtags) && <div className="card" style={{ fontSize: 13 }}><b>تذكير بتعليمات الحملة</b>{rq.hashtags && <p className="mu" style={{ margin: '4px 0' }}>الهاشتاج والإشارات: {rq.hashtags}</p>}{rq.guidelines && <p className="mu" style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>✅ {rq.guidelines}</p>}{rq.dont && <p className="mu" style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>🚫 {rq.dont}</p>}</div>}
+    <b>قبل ما تسلّم، تأكد:</b>{CK.map((t, i) => <label key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '6px 0' }}><input type="checkbox" style={{ width: 'auto', marginTop: 4 }} checked={ck[i]} onChange={e => setCk(ck.map((v, j) => j === i ? e.target.checked : v))} /><span>{t}</span></label>)}
+    <button className="btn" disabled={busy || !ck.every(Boolean)} onClick={() => {
       if (!url.safeParse(u).success) return alert('رابط غير صالح، استخدم رابط TikTok أو Instagram أو YouTube')
       const ap = apps.find((x: any) => x.id === a)
       run(() => sbc.from('submissions').insert({ campaign_id: ap.campaign_id, application_id: a, creator_id: ap.creator_id, content_url: u, caption: c, status: 'pending' }), 'تم الإرسال للمراجعة') }}>إرسال</button><Msg m={msg} /></div>
