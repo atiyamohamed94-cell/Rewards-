@@ -4,7 +4,7 @@ import { ClaimForm } from '@/components/Forms'
 const L: any = { pending: 'قيد المراجعة', approved: 'مقبول', rejected: 'مرفوض', revision_requested: 'مطلوب تعديل' }
 export default async function P() {
   const s = await sb(); const user = (await s.auth.getSession()).data.session?.user
-  const { data: apps } = await s.from('campaign_applications').select('id,campaign_id,creator_id,campaigns(title)').eq('creator_id', user!.id).eq('status', 'accepted')
+  const { data: apps } = await s.from('campaign_applications').select('id,campaign_id,creator_id,campaigns(title,requirements)').eq('creator_id', user!.id).eq('status', 'accepted')
   const { data: subs } = await s.from('submissions').select('*,campaigns(title)').eq('creator_id', user!.id).order('submitted_at', { ascending: false })
   const { data: claims } = await s.from('view_claims').select('*').eq('creator_id', user!.id).order('created_at', { ascending: false })
   const cl: any = {}; (claims || []).forEach((c: any) => { (cl[c.submission_id] ||= []).push(c) })
